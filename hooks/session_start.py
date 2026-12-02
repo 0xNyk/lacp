@@ -346,7 +346,7 @@ def main() -> None:
         stale_contracts = cleanup_stale_contracts(max_age_hours=48)
         stale_state = cleanup_stale_state(max_age_hours=48)
         if stale_contracts > 0 or stale_state > 0:
-            parts.append(f"Cleaned {stale_contracts} stale contracts, {stale_state} stale state dirs")
+            injections.append((9, "cleanup", f"Cleaned {stale_contracts} stale contracts, {stale_state} stale state dirs"))
     except Exception:
         pass
 
