@@ -193,7 +193,7 @@ check_latest_file_age_hours() {
     add_check "${label}" "WARN" "missing"
     return 0
   fi
-  latest_epoch="$(stat -f %m "${latest_file}" 2>/dev/null || echo 0)"
+  latest_epoch="$(stat -c %Y "${latest_file}" 2>/dev/null || stat -f %m "${latest_file}" 2>/dev/null || echo 0)"
   now_epoch="$(date -u +%s)"
   if [[ "${latest_epoch}" -le 0 ]]; then
     add_check "${label}" "WARN" "${latest_file} (unable to read mtime)"
@@ -321,8 +321,8 @@ if files:
 PY
 )"
     if [[ -n "${canonical_latest}" && -n "${legacy_latest}" ]]; then
-      canonical_epoch="$(stat -f %m "${canonical_latest}" 2>/dev/null || echo 0)"
-      legacy_epoch="$(stat -f %m "${legacy_latest}" 2>/dev/null || echo 0)"
+      canonical_epoch="$(stat -c %Y "${canonical_latest}" 2>/dev/null || stat -f %m "${canonical_latest}" 2>/dev/null || echo 0)"
+      legacy_epoch="$(stat -c %Y "${legacy_latest}" 2>/dev/null || stat -f %m "${legacy_latest}" 2>/dev/null || echo 0)"
       if [[ "${legacy_epoch}" -gt "${canonical_epoch}" ]]; then
         add_check "drift:drafts_root" "WARN" "legacy path newer than canonical; review sync source (${LEGACY_DRAFTS_ROOT})"
       else
@@ -749,7 +749,7 @@ lock_search_dir="${HOME}/.claude/hooks"
 now_epoch_locks="$(date -u +%s)"
 for lockf in "${lock_search_dir}"/.remote_context.*.json; do
   [[ -f "${lockf}" ]] || continue
-  lock_mtime="$(stat -f %m "${lockf}" 2>/dev/null || echo 0)"
+  lock_mtime="$(stat -c %Y "${lockf}" 2>/dev/null || stat -f %m "${lockf}" 2>/dev/null || echo 0)"
   lock_age_h="$(((now_epoch_locks - lock_mtime) / 3600))"
   if [[ "${lock_age_h}" -ge 12 ]]; then
     stale_lock_count=$((stale_lock_count + 1))
